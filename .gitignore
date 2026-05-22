@@ -6,3 +6,5 @@ backend/data/
 .DS_Store
 frontend/dist/
 backend/dist/
+
+/.env
