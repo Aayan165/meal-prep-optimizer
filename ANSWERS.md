@@ -20,7 +20,13 @@ Why this stack: minimal friction to run on a fresh machine and easy to implement
 
 ## One real edge case (handled)
 
-Edge case: invalid expiry date formats when creating pantry items. The server validates dates and rejects values that are not in `YYYY-MM-DD` format. See validation code at [backend/src/utils/validation.js](backend/src/utils/validation.js#L68). Without this check, malformed dates would be stored and downstream code that compares expiry dates could break or produce incorrect alerts.
+Edge case: expiry date validation and expired labeling.
+
+- The server validates that the expiry date uses `YYYY-MM-DD` and is a valid date (see the `parseDate` usage). See validation code at [backend/src/utils/validation.js](backend/src/utils/validation.js#L68).
+- Additionally, the server enforces that a pantry item's expiry date must be today or later when creating/updating items; attempts to set a past date are rejected. See the enforcement at [backend/src/utils/validation.js](backend/src/utils/validation.js#L127).
+- Items whose expiry date has been reached or passed are labeled `expired` and include a `daysUntil` field when listing or fetching alerts. See the pantry listing at [backend/src/controllers/pantryController.js](backend/src/controllers/pantryController.js#L22) and the alerts output at [backend/src/controllers/alertsController.js](backend/src/controllers/alertsController.js#L15).
+
+Without these checks, users could add past expiry dates, and the app's alerts and recommendation logic could silently ignore or mis-handle expired items.
 
 ## AI usage
 
