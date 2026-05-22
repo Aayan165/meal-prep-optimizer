@@ -117,7 +117,17 @@ export function validatePantryPayload(body) {
     name: parseRequiredString(body.name, 'Name', 120),
     quantity: parsePositiveNumber(body.quantity, 'Quantity'),
     unit: parseRequiredString(body.unit, 'Unit', 40),
-    expiryDate: parseDate(body.expiryDate, 'Expiry date'),
+    expiryDate: (function() {
+      const dateText = parseDate(body.expiryDate, 'Expiry date');
+      // expiry must be today or later
+      const today = new Date();
+      const normalizedToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const parsed = new Date(`${dateText}T00:00:00`);
+      if (parsed.getTime() < normalizedToday.getTime()) {
+        throw new AppError('Expiry date must be today or a future date.', 400);
+      }
+      return dateText;
+    })(),
     category: parseRequiredString(body.category, 'Category', 80),
   };
 }

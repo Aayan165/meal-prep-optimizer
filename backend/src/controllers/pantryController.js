@@ -12,7 +12,23 @@ export async function listPantryItems(req, res) {
     ? await all('SELECT * FROM pantry_items WHERE lower(category) = lower(?) ORDER BY date(expiry_date) ASC, name ASC', [category])
     : await all('SELECT * FROM pantry_items ORDER BY date(expiry_date) ASC, name ASC');
 
-  res.json({ items: rows });
+  // compute daysUntil and expired flag for each item
+  const today = new Date();
+  const normalizedToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+  const items = rows.map((item) => {
+    const expiry = new Date(`${item.expiry_date}T00:00:00`);
+    const daysUntil = Math.floor((expiry.getTime() - normalizedToday.getTime()) / 86400000);
+    const expired = daysUntil <= 0; // reached or passed => expired
+
+    return {
+      ...item,
+      daysUntil,
+      expired,
+    };
+  });
+
+  res.json({ items });
 }
 
 export async function createPantryItem(req, res) {

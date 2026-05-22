@@ -12,13 +12,10 @@ export async function getExpiryAlerts(req, res) {
 
   const oneDay = [];
   const threeDays = [];
+  const expired = [];
 
   for (const item of pantryItems) {
     const daysUntilExpiry = getDaysUntilExpiry(item.expiry_date);
-
-    if (daysUntilExpiry < 0) {
-      continue;
-    }
 
     const alertItem = {
       id: item.id,
@@ -28,7 +25,12 @@ export async function getExpiryAlerts(req, res) {
       expiryDate: item.expiry_date,
       category: item.category,
       daysUntilExpiry,
+      expired: daysUntilExpiry <= 0,
     };
+    if (daysUntilExpiry <= 0) {
+      expired.push(alertItem);
+      continue;
+    }
 
     if (daysUntilExpiry <= 1) {
       oneDay.push(alertItem);
@@ -40,6 +42,7 @@ export async function getExpiryAlerts(req, res) {
   }
 
   res.json({
+    expired,
     oneDay,
     threeDays,
   });
