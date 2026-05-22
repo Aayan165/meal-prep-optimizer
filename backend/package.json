@@ -5,9 +5,9 @@
   "type": "module",
   "main": "src/server.js",
   "scripts": {
-    "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
-    "build": "echo \"Backend has no build step\""
+    "dev": "node init && node --watch src/server.js",
+    "start": "node init && node src/server.js",
+    "build": "node init && echo \"Backend has no build step\""
   },
   "dependencies": {
     "dotenv": "^16.6.1",

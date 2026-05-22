@@ -7,4 +7,4 @@ backend/data/
 frontend/dist/
 backend/dist/
 
-/.env
+config.bat
